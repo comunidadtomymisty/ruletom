@@ -1,494 +1,208 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>La Ruleta de Tom</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      color: #333;
-      background: #fff;
-      text-align: center;
-    }
-
-    header {
-      padding: 24px 12px 4px;
-    }
-
-    h1 {
-      margin: 0;
-      color: #e64b21;
-      font-size: clamp(2rem, 6vw, 3rem);
-    }
-
-    header p {
-      margin: 8px 0;
-      color: #555;
-    }
-
-    .escena {
-      width: min(100%, 850px);
-      min-height: 500px;
-      margin: 0 auto;
-      padding: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 22px;
-    }
-
-    .maquina {
-      width: min(52vw, 390px);
-      min-width: 280px;
-      position: relative;
-      padding-bottom: 105px;
-    }
-
-    .rueda-marco {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1;
-      padding: 12px;
-      border: 7px solid #c91e23;
-      border-radius: 50%;
-      background: #f03a35;
-      box-shadow:
-        0 5px 0 #8c1719,
-        inset 0 0 0 5px #ff7770,
-        0 8px 18px #0003;
-    }
-
-    .rueda {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 50%;
-      transition: transform 5s cubic-bezier(.12, .75, .12, 1);
-    }
-
-    .puntero {
-      position: absolute;
-      z-index: 3;
-      top: -17px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 23px solid transparent;
-      border-right: 23px solid transparent;
-      border-top: 48px solid #f4a900;
-      filter: drop-shadow(0 3px 1px #8e4c00);
-    }
-
-    .luz {
-      position: absolute;
-      z-index: 2;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: #ffd329;
-      border: 2px solid #e58b00;
-      box-shadow: 0 0 8px #ffcf2e;
-    }
-
-    .centro {
-      position: absolute;
-      z-index: 2;
-      top: 50%;
-      left: 50%;
-      width: 76px;
-      height: 76px;
-      transform: translate(-50%, -50%);
-      border: 7px solid #c91e23;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #fff287, #f4ac00 70%);
-      box-shadow: inset 0 0 0 4px #ffe66b;
-    }
-
-    .pata {
-      position: absolute;
-      left: 50%;
-      bottom: 74px;
-      width: 145px;
-      height: 112px;
-      transform: translateX(-50%);
-      background: #7d2818;
-      clip-path: polygon(25% 0, 75% 0, 91% 100%, 9% 100%);
-    }
-
-    .base {
-      position: absolute;
-      left: 50%;
-      bottom: 48px;
-      width: 190px;
-      height: 30px;
-      transform: translateX(-50%);
-      border: 5px solid #9e3222;
-      border-radius: 7px;
-      background: #e34c2d;
-    }
-
-    .suelo {
-      position: absolute;
-      left: 50%;
-      bottom: 39px;
-      width: 250px;
-      height: 6px;
-      transform: translateX(-50%);
-      border-radius: 8px;
-      background: #6094a5;
-    }
-
-    .tom {
-      width: min(34vw, 260px);
-      min-width: 190px;
-      height: auto;
-      overflow: visible;
-    }
-
-    .brazo-tom {
-      transform-origin: 130px 185px;
-      animation: saludar 1.2s ease-in-out infinite alternate;
-    }
-
-    @keyframes saludar {
-      from { transform: rotate(-4deg); }
-      to { transform: rotate(5deg); }
-    }
-
-    .boton {
-      margin: 0 auto 22px;
-      padding: 15px 30px;
-      border: 0;
-      border-radius: 30px;
-      color: #fff;
-      background: #e83b35;
-      font-size: 1.1rem;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #a91d1b;
-    }
-
-    .boton:hover:not(:disabled) {
-      background: #c92327;
-    }
-
-    .boton:disabled {
-      cursor: not-allowed;
-      opacity: .65;
-    }
-
-    .mensaje {
-      min-height: 34px;
-      margin: 0 12px 20px;
-      color: #b52620;
-      font-size: 1.15rem;
-      font-weight: bold;
-    }
-
-    .condiciones {
-      width: min(92%, 650px);
-      margin: 0 auto 28px;
-      padding: 14px;
-      border: 1px solid #f0d487;
-      border-radius: 12px;
-      background: #fff9e9;
-      color: #555;
-      font-size: .9rem;
-      line-height: 1.5;
-    }
-
-    @media (max-width: 620px) {
-      .escena {
-        min-height: auto;
-        flex-direction: column;
-        gap: 0;
-        padding-top: 25px;
-      }
-
-      .maquina {
-        width: min(82vw, 360px);
-        min-width: 0;
-      }
-
-      .tom {
-        width: 210px;
-        margin-top: -45px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#210a36">
+<title>Ruletom - Beta 8 FINAL</title>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <header>
-    <h1>La Ruleta de Tom</h1>
-    <p>¡Girá y descubrí qué premio te toca! 🍀</p>
-  </header>
-
-  <main>
-    <section class="escena">
-      <div class="maquina">
-        <div class="rueda-marco">
-          <div class="puntero"></div>
-          <svg
-            class="rueda"
-            id="rueda"
-            viewBox="0 0 360 360"
-            aria-label="Ruleta de premios"
-            role="img">
-          </svg>
-          <div class="centro"></div>
-        </div>
-
-        <div class="pata"></div>
-        <div class="base"></div>
-        <div class="suelo"></div>
+<div class="pantalla-carga" aria-hidden="true">
+  <div class="contenido-carga">
+    <div class="contenedor-carga"><img src="cargando.png" class="ruleta-cargando" alt=""></div>
+    <h2>CARGANDO...</h2><div class="barra-carga"><div class="progreso-carga"></div></div>
+    <p>Preparando el espectáculo...</p>
+  </div>
+</div>
+<main class="escenario" id="escenario">
+  <div class="fondo"></div>
+  <div class="luz-ambiental luz-izquierda"></div><div class="luz-ambiental luz-derecha"></div>
+  <section class="ruleta-completa" aria-label="Ruleta de seis premios">
+    <div class="sombra-soporte"></div><img src="soporte.png" class="soporte" alt="">
+    <div class="rueda-contenedor">
+      <div class="rotor" id="rotor">
+        <img src="ruedaruleta.png" class="rueda" alt="">
+        <div class="premios-rueda" id="premios-rueda"></div>
       </div>
-
-      <!-- Tom dibujado como SVG: no hace falta descargar imágenes -->
-      <svg class="tom" viewBox="0 0 260 380" role="img" aria-label="Tom, el gatito naranja">
-        <!-- Cola -->
-        <path d="M65 277 C18 302, 25 350, 62 343"
-              fill="none" stroke="#d97520" stroke-width="20" stroke-linecap="round"/>
-        <path d="M28 334 C35 345, 49 347, 61 340"
-              fill="none" stroke="#f2a13d" stroke-width="7" stroke-linecap="round"/>
-
-        <!-- Cuerpo -->
-        <path d="M75 211 C57 226, 52 280, 63 319
-                 L186 319 C199 276, 188 224, 169 210 Z"
-              fill="#ee8628" stroke="#90451f" stroke-width="4"/>
-
-        <!-- Panza -->
-        <path d="M91 225 C77 253, 81 285, 91 303
-                 L157 303 C167 273, 161 242, 148 225 Z"
-              fill="#fff0d8"/>
-
-        <!-- Piernas -->
-        <path d="M79 306 L75 352 Q75 366 94 366 L112 362
-                 L110 351 L103 346 L105 311 Z"
-              fill="#ee8628" stroke="#90451f" stroke-width="4"/>
-        <path d="M139 309 L142 352 Q144 366 162 364 L179 360
-                 L176 350 L167 345 L167 308 Z"
-              fill="#ee8628" stroke="#90451f" stroke-width="4"/>
-        <ellipse cx="91" cy="363" rx="25" ry="9" fill="#f2a13d"/>
-        <ellipse cx="160" cy="362" rx="25" ry="9" fill="#f2a13d"/>
-
-        <!-- Cabeza y orejas -->
-        <path d="M61 104 L48 33 Q46 20 57 28 L104 61
-                 M158 61 L204 28 Q215 20 213 34 L200 106"
-              fill="#ee8628" stroke="#90451f" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M62 47 L91 68 M199 47 L169 68"
-              fill="none" stroke="#f6b967" stroke-width="9" stroke-linecap="round"/>
-        <ellipse cx="130" cy="111" rx="75" ry="67"
-                 fill="#ee8628" stroke="#90451f" stroke-width="5"/>
-
-        <!-- Hocico -->
-        <path d="M76 128 Q80 166 130 169 Q180 166 184 128
-                 Q162 112 130 116 Q98 112 76 128"
-              fill="#fff0d8"/>
-        <ellipse cx="130" cy="137" rx="10" ry="7" fill="#b94b59"/>
-        <path d="M130 144 Q128 158 115 157 M130 144 Q132 158 145 157"
-              fill="none" stroke="#713e3c" stroke-width="3" stroke-linecap="round"/>
-
-        <!-- Ojos -->
-        <ellipse cx="101" cy="103" rx="12" ry="19" fill="#fff"/>
-        <ellipse cx="158" cy="103" rx="12" ry="19" fill="#fff"/>
-        <ellipse cx="104" cy="106" rx="5" ry="10" fill="#39253f"/>
-        <ellipse cx="155" cy="106" rx="5" ry="10" fill="#39253f"/>
-
-        <!-- Bigotes y cejas -->
-        <path d="M78 132 L49 126 M80 143 L52 148
-                 M181 132 L211 126 M179 143 L207 148"
-              stroke="#fff0d8" stroke-width="3" stroke-linecap="round"/>
-        <path d="M83 78 Q99 67 114 76 M146 76 Q162 67 177 78"
-              fill="none" stroke="#a85723" stroke-width="5" stroke-linecap="round"/>
-
-        <!-- Remera -->
-        <path d="M80 218 Q130 238 175 218 L181 265
-                 Q130 281 74 265 Z"
-              fill="#ffd052" stroke="#a65b24" stroke-width="4"/>
-        <path d="M130 232 L135 242 L147 244 L138 252
-                 L140 264 L130 258 L119 264 L121 252
-                 L112 244 L124 242 Z"
-              fill="#e74766"/>
-
-        <!-- Brazo que saluda -->
-        <g class="brazo-tom">
-          <path d="M66 226 C48 215, 36 195, 28 170
-                   L18 143 C14 132, 25 126, 32 137
-                   L48 161 L39 130 C36 118, 49 114, 54 127
-                   L69 158 L68 132 C68 120, 82 119, 84 133
-                   L91 174 C95 198, 91 214, 82 231 Z"
-                fill="#ee8628" stroke="#90451f" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M18 143 L14 124 M32 137 L31 116 M53 127 L55 110"
-                stroke="#ee8628" stroke-width="10" stroke-linecap="round"/>
-        </g>
-      </svg>
-    </section>
-
-    <button class="boton" id="botonGirar" type="button">
-      🎡 GIRAR LA RULETA
-    </button>
-
-    <p class="mensaje" id="mensaje" aria-live="polite"></p>
-
-    <div class="condiciones">
-      <strong>Condiciones del bono:</strong>
-      válido en una plataforma y una carga. Tope de carga: $30.000.
-      No válido para ruleta. Para retirar, hay que duplicar el bono.
-      Un giro por día en este dispositivo.
+      <div class="sector-ganador" aria-hidden="true"></div><div class="brillo-rueda"></div>
+      <img src="medio.png" class="medio" alt="">
+      <img src="flechita.png" class="flechita" alt="Indicador">
+      <div class="destello-inicial"></div><div class="destello-final"></div>
     </div>
-  </main>
+  </section>
+  <div class="presentador"><div class="sombra-tom"></div><img src="tomruleta.png" class="tom" alt="Tom presentador"></div>
+  <div class="dialogos">
+    <img src="textotom1.png" class="dialogo dialogo-uno" alt="¿Estás listo para poner a girar la ruleta?">
+    <img src="textotom2.png" class="dialogo dialogo-dos" alt="Esta es tu oportunidad para obtener nuevos beneficios">
+  </div>
+  <div class="controles">
+    <button type="button" id="girar" class="boton-girar" disabled><img src="botongirar.png" alt="Girar"><span class="reflejo-boton"></span></button>
+    <p id="estado" class="estado" role="status"></p>
+  </div>
+  <div class="transicion-victoria" aria-hidden="true"></div>
+  <div class="cortinas" aria-hidden="true">
+    <img src="cortinaizquierda.png" class="cortina cortina-izquierda" alt="">
+    <img src="cortinaderecha.png" class="cortina cortina-derecha" alt="">
+    <img src="cortinacerrada.png" class="cortina-cerrada" alt="">
+  </div>
+  <section class="victoria" id="victoria" hidden aria-label="Felicitaciones. Premio obtenido">
+    <img src="pantallaganadora.png" class="imagen-victoria" alt="¡Felicitaciones! Tu premio es:">
+    <div id="premio-final" class="premio-final" role="status"></div>
+    <a id="reclamar" class="reclamar" target="_blank" rel="noopener noreferrer" aria-label="Presioná aquí para reclamar tu premio por WhatsApp"></a>
+    <div class="confeti-victoria" id="confeti" aria-hidden="true"></div><div class="brillo-titulo" aria-hidden="true"></div>
+    <p class="aviso-guardado" id="aviso-guardado"></p>
+  </section>
+  <button id="sonido" class="boton-sonido" type="button" aria-label="Activar sonido"><img src="mute.png" alt=""></button>
+</main>
+<script>
+'use strict';
+// CONFIGURACIÓN: porcentajes de probabilidad, no porcentajes del bono.
+const PREMIOS = [
+ {color:'Rojo', emoji:'👑', premio:'30%', mensaje:'30% de bono', peso:10, telefono:'5491162804365', angulo:0},
+ {color:'Azul', emoji:'💎', premio:'25%', mensaje:'25% de bono', peso:15, telefono:'5491160355667', angulo:60},
+ {color:'Verde', emoji:'🔥', premio:'20%', mensaje:'20% de bono', peso:15, telefono:'5491154810152', angulo:120},
+ {color:'Amarillo', emoji:'⚡', premio:'15%', mensaje:'15% de bono', peso:20, telefono:'5491154810138', angulo:180},
+ {color:'Rosa', emoji:'🍀', premio:'1000 fichas', mensaje:'1000 fichas', peso:20, telefono:'5491162804382', angulo:240},
+ {color:'Violeta', emoji:'⭐', premio:'500 fichas', mensaje:'500 fichas', peso:20, telefono:'5491162804382', angulo:300}
+];
+const MENSAJE = `¡Hola! 🐱🎡
+Acabo de jugar a Ruletom y gané {PREMIO}.
 
-  <script>
-    // Estos seis premios se repiten para llenar los doce espacios.
-    // Podés cambiar sus nombres y emojis.
-    const premios = [
-      { texto: "500 fichas", emoji: "🪙" },
-      { texto: "1000 fichas", emoji: "💰" },
-      { texto: "10% bono", emoji: "🎁" },
-      { texto: "15% bono", emoji: "🍀" },
-      { texto: "20% bono", emoji: "✨" },
-      { texto: "25% bono", emoji: "🎉" },
-      { texto: "500 fichas", emoji: "🪙" },
-      { texto: "1000 fichas", emoji: "💰" },
-      { texto: "10% bono", emoji: "🎁" },
-      { texto: "15% bono", emoji: "🍀" },
-      { texto: "20% bono", emoji: "✨" },
-      { texto: "25% bono", emoji: "🎉" }
-    ];
+{EMOJI}
 
-    const rueda = document.getElementById("rueda");
-    const botonGirar = document.getElementById("botonGirar");
-    const mensaje = document.getElementById("mensaje");
+Quisiera reclamar mi premio para mi próxima carga. 🍀
 
-    const colores = [
-      "#f23985", "#27a9df", "#b83ab4", "#fffdf3",
-      "#f23985", "#27a9df", "#b83ab4", "#fffdf3",
-      "#f23985", "#27a9df", "#b83ab4", "#fffdf3"
-    ];
+Mi usuario es:
 
-    const centro = 180;
-    const radio = 160;
-    const cantidad = premios.length;
-    const anguloPorPremio = 360 / cantidad;
+Y quiero cargar en:`;
+const CLAVE = 'ruletom.participacion.v1'; // Mantener la clave en futuras versiones.
+const GIRO_MS = 7000, ESPERA_MS = 2000, INTRO_MS = 6100;
+const escenario = document.getElementById('escenario');
+const rotor = document.getElementById('rotor');
+const boton = document.getElementById('girar');
+const estado = document.getElementById('estado');
+const victoria = document.getElementById('victoria');
+let iniciado = false;
+let temporizador;
+// Etiquetas radiales: forman parte del rotor, giran junto con la imagen.
+for (const p of PREMIOS) {
+ const el = document.createElement('span');
+ el.className = 'etiqueta-premio';
+ el.style.setProperty('--angulo', `${p.angulo}deg`);
+ el.style.setProperty('--contra', `${-p.angulo}deg`);
+ el.textContent = p.premio;
+ document.getElementById('premios-rueda').append(el);
+}
 
-    function puntoEnCirculo(angulo, distancia) {
-      const radianes = angulo * Math.PI / 180;
-      return {
-        x: centro + distancia * Math.cos(radianes),
-        y: centro + distancia * Math.sin(radianes)
-      };
-    }
+function leer(){
+ const valor=localStorage.getItem(CLAVE);
+ if(valor===null)return null;
+ const dato=JSON.parse(valor);
+ if(!dato || !Number.isInteger(dato.indice) || !PREMIOS[dato.indice]) throw new Error('Registro inválido');
+ return dato;
+}
+function errorGuardado(){
+ iniciado=true; boton.disabled=true;
+ estado.textContent='No se pudo verificar tu participación. Habilitá el almacenamiento del navegador y recargá.';
+}
+function sortear(){
+ // Entero uniforme de 0 a 99, sin sesgo de módulo.
+ const datos=new Uint32Array(1), limite=4294967200;
+ do { crypto.getRandomValues(datos); } while(datos[0]>=limite);
+ let numero=datos[0]%100;
+ for(let i=0;i<PREMIOS.length;i++){
+   numero-=PREMIOS[i].peso; if(numero<0)return i;
+ }
+ throw new Error('Probabilidades inválidas');
+}
+function mostrarVictoria(indice, anterior=false){
+ const p=PREMIOS[indice];
+ clearTimeout(temporizador);
+ iniciado=true; boton.disabled=true;
+ escenario.classList.add('terminado');
+ document.getElementById('premio-final').textContent=p.premio;
+ document.getElementById('reclamar').href='https://wa.me/'+p.telefono+'?text='+encodeURIComponent(MENSAJE.replace('{PREMIO}',p.mensaje).replace('{EMOJI}',p.emoji.repeat(8)));
+ document.getElementById('aviso-guardado').textContent=anterior?'Ya participaste. Este es tu premio guardado.':'';
+ victoria.hidden=false;
+ estado.textContent='';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{ victoria.classList.add('visible'); lanzarConfeti(); if(!anterior) fanfarria(); }));
+}
+function animar(indice){
+ const p=PREMIOS[indice];
+ escenario.classList.add('girando'); tono(540,.09); sonidoGiro();
+ estado.textContent='GIRANDO...';
+ // El rojo comienza arriba; la rotación inversa al ángulo del sector
+ // coloca exactamente el centro de ese color debajo de la flecha.
+ const final=8*360 + (360-p.angulo)%360;
+ const reducido=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ rotor.animate([
+   {transform:'rotate(0deg)',offset:0,easing:'cubic-bezier(.55,0,.85,.45)'},
+   {transform:`rotate(${final*.13}deg)`,offset:.18,easing:'linear'},
+   {transform:`rotate(${final*.58}deg)`,offset:.50,easing:'cubic-bezier(.15,.55,.25,1)'},
+   {transform:`rotate(${final}deg)`,offset:1}
+ ],{duration:reducido?1:GIRO_MS,fill:'forwards'});
+ rotor.style.transform=`rotate(${final}deg)`;
+ temporizador=setTimeout(()=>{
+   escenario.classList.remove('girando');
+   escenario.classList.add('celebrando'); tono(880,.25); setTimeout(()=>tono(1320,.35),120);
+   estado.textContent='¡GIRO COMPLETADO!';
+   temporizador=setTimeout(()=>{ escenario.classList.add('transicion'); tono(660,.3); mostrarVictoria(indice); },ESPERA_MS);
+ },GIRO_MS);
+}
+async function participar(){
+ if(iniciado || boton.disabled)return;
+ iniciado=true; boton.disabled=true;
+ const guardar=()=>{
+   const anterior=leer();
+   if(anterior)return {dato:anterior,anterior:true};
+   const dato={indice:sortear(),fecha:Date.now()};
+   localStorage.setItem(CLAVE,JSON.stringify(dato));
+   return {dato,anterior:false};
+ };
+ try{
+   // Web Locks evita dos giros simultáneos en pestañas compatibles.
+   const r=navigator.locks ? await navigator.locks.request(CLAVE,guardar):guardar();
+   if(r.anterior)mostrarVictoria(r.dato.indice,true); else animar(r.dato.indice);
+ }catch(e){console.error(e);errorGuardado();}
+}
 
-    // Dibuja los espacios y los nombres de los premios.
-    premios.forEach((premio, indice) => {
-      const inicio = -90 + indice * anguloPorPremio;
-      const fin = inicio + anguloPorPremio;
-      const puntoInicio = puntoEnCirculo(inicio, radio);
-      const puntoFinal = puntoEnCirculo(fin, radio);
-      const mitad = inicio + anguloPorPremio / 2;
+// Sonidos originales sintetizados, sin archivos MP3.
+let contextoAudio, silenciado=false;
+const controlSonido=document.getElementById('sonido');
+try{silenciado=localStorage.getItem('ruletom.mute')==='1';}catch{}
+function actualizarSonido(){controlSonido.querySelector('img').src=silenciado?'mute.png':'audio.png';controlSonido.setAttribute('aria-label',silenciado?'Activar sonido':'Silenciar sonido');controlSonido.setAttribute('aria-pressed',String(silenciado));}
+function activarAudio(){if(silenciado)return;try{contextoAudio ||= new (window.AudioContext||window.webkitAudioContext)();if(contextoAudio.state==='suspended')contextoAudio.resume().catch(()=>{});}catch{}}
+function tono(frecuencia,duracion=.12,volumen=.045,tipo='sine'){
+ if(silenciado||!contextoAudio||contextoAudio.state!=='running')return;
+ const t=contextoAudio.currentTime,o=contextoAudio.createOscillator(),g=contextoAudio.createGain();o.type=tipo;o.frequency.value=frecuencia;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(volumen,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+duracion);o.connect(g);g.connect(contextoAudio.destination);o.start(t);o.stop(t+duracion+.02);}
+function fanfarria(){[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>tono(f,.32,.055,'triangle'),i*140));}
+function sonidoGiro(){const inicio=performance.now();function tick(){const t=(performance.now()-inicio)/GIRO_MS;if(t>=1||!escenario.classList.contains('girando'))return;tono(250+180*(1-t),.035,.035,'triangle');setTimeout(tick,55+330*Math.pow(t,4));}tick();}
+controlSonido.addEventListener('click',()=>{silenciado=!silenciado;try{localStorage.setItem('ruletom.mute',silenciado?'1':'0');}catch{} actualizarSonido();activarAudio();tono(660);});
+document.addEventListener('pointerdown',activarAudio,{once:true});
+document.getElementById('reclamar').addEventListener('click',()=>{activarAudio();tono(880,.16);});
+for(const globo of document.querySelectorAll('.dialogo')){globo.addEventListener('animationstart',()=>tono(740,.08));globo.addEventListener('animationiteration',()=>{if(!iniciado)tono(740,.08);});}
+actualizarSonido();
+// Confeti solo en victoria. Variaciones independientes, no filas.
+function lanzarConfeti(){
+ const capa=document.getElementById('confeti');if(capa.childElementCount||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const colores=['#ffd84c','#fff5ac','#b84bff','#ff77cf','#ffffff','#36cbe9'];
+ for(let i=0;i<65;i++){const e=document.createElement('i');const azar=(a,b)=>a+Math.random()*(b-a);e.style.cssText=`--x:${azar(0,100)}%;--w:${azar(3,9)}px;--h:${azar(5,14)}px;--c:${colores[i%colores.length]};--d:${azar(3,7)}s;--delay:${azar(-7,0)}s;--drift:${azar(-85,85)}px;--r:${azar(300,1100)}deg;--radio:${i%3===0?'50%':'2px'}`;capa.append(e);}
+ for(let i=0;i<30;i++){const e=document.createElement('b');const lado=i%2===0?1:-1;e.style.cssText=`--origen:${lado===1?'0%':'100%'};--dx:${lado*(35+Math.random()*220)}px;--dy:${-80-Math.random()*240}px;--c:${colores[i%colores.length]};--delay:${Math.random()*.25}s;--r:${lado*720}deg`;capa.append(e);}
+}
 
-      const sector = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      sector.setAttribute(
-        "d",
-        `M ${centro} ${centro} L ${puntoInicio.x} ${puntoInicio.y}
-         A ${radio} ${radio} 0 0 1 ${puntoFinal.x} ${puntoFinal.y} Z`
-      );
-      sector.setAttribute("fill", colores[indice % colores.length]);
-      sector.setAttribute("stroke", "#fff1a8");
-      sector.setAttribute("stroke-width", "2");
-      rueda.appendChild(sector);
-
-      const grupo = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      grupo.setAttribute(
-        "transform",
-        `translate(${centro} ${centro}) rotate(${mitad})
-         translate(0 -119) rotate(${-mitad})`
-      );
-
-      const texto = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      texto.setAttribute("text-anchor", "middle");
-      texto.setAttribute("dominant-baseline", "middle");
-      texto.setAttribute("font-size", "12");
-      texto.setAttribute("font-weight", "bold");
-      texto.setAttribute("fill", colores[indice] === "#fffdf3" ? "#222" : "#fff");
-      texto.textContent = premio.texto;
-
-      grupo.appendChild(texto);
-      rueda.appendChild(grupo);
-    });
-
-    // Lucecitas alrededor de la rueda.
-    for (let i = 0; i < 24; i++) {
-      const punto = puntoEnCirculo(-90 + i * 15, 171);
-      const luz = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      luz.setAttribute("cx", punto.x);
-      luz.setAttribute("cy", punto.y);
-      luz.setAttribute("r", "6");
-      luz.setAttribute("fill", i % 2 === 0 ? "#ffd329" : "#ff9d12");
-      luz.setAttribute("stroke", "#d76a00");
-      luz.setAttribute("stroke-width", "2");
-      rueda.appendChild(luz);
-    }
-
-    // La fecha local permite un giro por día en este navegador.
-    const ahora = new Date();
-    const hoy = [
-      ahora.getFullYear(),
-      String(ahora.getMonth() + 1).padStart(2, "0"),
-      String(ahora.getDate()).padStart(2, "0")
-    ].join("-");
-
-    const claveDelDia = "ruletaTom-" + hoy;
-    const jugadaGuardada = localStorage.getItem(claveDelDia);
-
-    if (jugadaGuardada) {
-      botonGirar.disabled = true;
-      botonGirar.textContent = "✅ YA JUGASTE HOY";
-      mensaje.textContent = "Tu premio de hoy fue: " + jugadaGuardada;
-    }
-
-    let girando = false;
-
-    botonGirar.addEventListener("click", () => {
-      if (girando || localStorage.getItem(claveDelDia)) return;
-
-      girando = true;
-      botonGirar.disabled = true;
-      mensaje.textContent = "¡Tom está girando la ruleta!";
-
-      const indicePremio = Math.floor(Math.random() * premios.length);
-      const premio = premios[indicePremio];
-
-      // El giro termina con el espacio ganador debajo del puntero.
-      const giroFinal = 360 * 6 + 345 - indicePremio * anguloPorPremio;
-      rueda.style.transform = `rotate(${giroFinal}deg)`;
-
-      // Guarda el premio para que no se repita el giro ese día.
-      localStorage.setItem(claveDelDia, premio.texto);
-
-      window.setTimeout(() => {
-        mensaje.textContent = `¡Felicidades! Ganaste ${premio.texto} ${premio.emoji}`;
-        botonGirar.textContent = "✅ YA JUGASTE HOY";
-        girando = false;
-      }, 5100);
-    });
-  </script>
+boton.addEventListener('click',()=>{ activarAudio(); participar(); });
+window.addEventListener('storage',e=>{
+ if(e.key===CLAVE && e.newValue && !iniciado){
+   try{const dato=leer(); if(dato)mostrarVictoria(dato.indice,true);}catch{errorGuardado();}
+ }
+});
+try{
+ if(PREMIOS.reduce((s,p)=>s+p.peso,0)!==100)throw new Error('La suma debe ser 100');
+ const anterior=leer();
+ if(anterior){document.body.classList.add('retorno'); mostrarVictoria(anterior.indice,true);}
+ else setTimeout(()=>{if(!iniciado)boton.disabled=false;},INTRO_MS);
+}catch(e){console.error(e);errorGuardado();}
+</script>
 </body>
 </html>
