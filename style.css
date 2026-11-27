@@ -52,3 +52,6 @@
 .boton-sonido{position:absolute;top:2%;right:2%;width:12%;aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;z-index:220;filter:drop-shadow(0 2px 4px #0007)}
 .boton-sonido img{width:100%;height:100%;object-fit:contain}.boton-sonido:active{transform:scale(.92)}
 @media(prefers-reduced-motion:reduce){.sector-ganador,.transicion-victoria,.premio-final,.reclamar,.reclamar:after,.brillo-titulo,.confeti-victoria>*{animation:none!important}.celebrando .sector-ganador{opacity:1}.victoria{transition:none}}
+
+/* Aviso de captura en la pantalla de victoria */
+.aviso-captura{position:absolute;left:8%;top:66%;width:84%;height:12%;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5cqw;padding:1cqw 2cqw;text-align:center;color:#fff;background:#290b3a;border:2px solid #ffd34e;border-radius:12px;box-shadow:0 2px 8px #0008;font-size:clamp(10px,3.5cqw,19px);line-height:1.15;font-weight:700}.aviso-captura strong{color:#ffd34e;font-size:clamp(12px,4.2cqw,23px)}
