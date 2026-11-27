@@ -59,17 +59,17 @@
 'use strict';
 // CONFIGURACIÓN: porcentajes de probabilidad, no porcentajes del bono.
 const PREMIOS = [
- {color:'Rojo', emoji:'👑', premio:'30%', mensaje:'30% de bono', peso:10, telefono:'5491162804365', angulo:0},
- {color:'Azul', emoji:'💎', premio:'25%', mensaje:'25% de bono', peso:15, telefono:'5491160355667', angulo:60},
- {color:'Verde', emoji:'🔥', premio:'20%', mensaje:'20% de bono', peso:15, telefono:'5491154810152', angulo:120},
- {color:'Amarillo', emoji:'⚡', premio:'15%', mensaje:'15% de bono', peso:20, telefono:'5491154810138', angulo:180},
- {color:'Rosa', emoji:'🍀', premio:'1000 fichas', mensaje:'1000 fichas', peso:20, telefono:'5491162804382', angulo:240},
- {color:'Violeta', emoji:'⭐', premio:'500 fichas', mensaje:'500 fichas', peso:20, telefono:'5491162804382', angulo:300}
+ {color:'Rojo', emoji:'\u{1F451}', premio:'30%', mensaje:'30% de bono', peso:10, telefono:'5491162804365', angulo:0},
+ {color:'Azul', emoji:'\u{1F48E}', premio:'25%', mensaje:'25% de bono', peso:15, telefono:'5491160355667', angulo:60},
+ {color:'Verde', emoji:'\u{1F525}', premio:'20%', mensaje:'20% de bono', peso:15, telefono:'5491154810152', angulo:120},
+ {color:'Amarillo', emoji:'\u{26A1}', premio:'15%', mensaje:'15% de bono', peso:20, telefono:'5491154810138', angulo:180},
+ {color:'Rosa', emoji:'\u{1F340}', premio:'1000 fichas', mensaje:'1000 fichas', peso:20, telefono:'5491162804382', angulo:240},
+ {color:'Violeta', emoji:'\u{2B50}', premio:'500 fichas', mensaje:'500 fichas', peso:20, telefono:'5491162804382', angulo:300}
 ];
-const MENSAJE = `¡Hola! 🐱🎡
+const MENSAJE = `¡Hola! \u{1F431}\u{1F3A1}
 Acabo de jugar a Ruletom y gané {PREMIO}. {EMOJI}
 
-Quisiera reclamar mi premio para mi próxima carga. 🍀`;
+Quisiera reclamar mi premio para mi próxima carga. \u{1F340}`;
 const CLAVE = 'ruletom.participacion.v1'; // Mantener la clave en futuras versiones.
 const GIRO_MS = 7000, ESPERA_MS = 2000, INTRO_MS = 6100;
 const escenario = document.getElementById('escenario');
