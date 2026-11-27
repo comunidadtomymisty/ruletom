@@ -66,10 +66,11 @@ const PREMIOS = [
  {color:'Rosa', emoji:'\u{1F340}', premio:'1000 fichas', mensaje:'1000 fichas', peso:20, telefono:'5491162804382', angulo:240},
  {color:'Violeta', emoji:'\u{2B50}', premio:'500 fichas', mensaje:'500 fichas', peso:20, telefono:'5491162804382', angulo:300}
 ];
-const MENSAJE = `¡Hola! \u{1F431}\u{1F3A1}
-Acabo de jugar a Ruletom y gané {PREMIO}. {EMOJI}
+const MENSAJE = `¡Hola! Acabo de jugar a Ruletom y gané {PREMIO}.
 
-Quisiera reclamar mi premio para mi próxima carga. \u{1F340}`;
+Quisiera reclamar mi premio para mi próxima carga.
+
+IMPORTANTE: Para poder reclamar tu premio, sacale una captura de pantalla al resultado y envianosla por este medio.`;
 const CLAVE = 'ruletom.participacion.v1'; // Mantener la clave en futuras versiones.
 const GIRO_MS = 7000, ESPERA_MS = 2000, INTRO_MS = 6100;
 const escenario = document.getElementById('escenario');
@@ -116,7 +117,7 @@ function mostrarVictoria(indice, anterior=false){
  iniciado=true; boton.disabled=true;
  escenario.classList.add('terminado');
  document.getElementById('premio-final').textContent=p.premio;
- document.getElementById('reclamar').href='https://wa.me/'+p.telefono+'?text='+encodeURIComponent(MENSAJE.replace('{PREMIO}',p.mensaje).replace('{EMOJI}',p.emoji));
+ document.getElementById('reclamar').href='https://wa.me/'+p.telefono+'?text='+encodeURIComponent(MENSAJE.replace('{PREMIO}',p.mensaje));
  document.getElementById('aviso-guardado').textContent=anterior?'Ya participaste. Este es tu premio guardado.':'';
  victoria.hidden=false;
  estado.textContent='';
