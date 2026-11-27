@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#210a36">
-<title>Ruletom - Beta 8 FINAL</title>
+<title>Ruletom - 1.0 FINAL</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -67,15 +67,9 @@ const PREMIOS = [
  {color:'Violeta', emoji:'⭐', premio:'500 fichas', mensaje:'500 fichas', peso:20, telefono:'5491162804382', angulo:300}
 ];
 const MENSAJE = `¡Hola! 🐱🎡
-Acabo de jugar a Ruletom y gané {PREMIO}.
+Acabo de jugar a Ruletom y gané {PREMIO}. {EMOJI}
 
-{EMOJI}
-
-Quisiera reclamar mi premio para mi próxima carga. 🍀
-
-Mi usuario es:
-
-Y quiero cargar en:`;
+Quisiera reclamar mi premio para mi próxima carga. 🍀`;
 const CLAVE = 'ruletom.participacion.v1'; // Mantener la clave en futuras versiones.
 const GIRO_MS = 7000, ESPERA_MS = 2000, INTRO_MS = 6100;
 const escenario = document.getElementById('escenario');
@@ -122,7 +116,7 @@ function mostrarVictoria(indice, anterior=false){
  iniciado=true; boton.disabled=true;
  escenario.classList.add('terminado');
  document.getElementById('premio-final').textContent=p.premio;
- document.getElementById('reclamar').href='https://wa.me/'+p.telefono+'?text='+encodeURIComponent(MENSAJE.replace('{PREMIO}',p.mensaje).replace('{EMOJI}',p.emoji.repeat(8)));
+ document.getElementById('reclamar').href='https://wa.me/'+p.telefono+'?text='+encodeURIComponent(MENSAJE.replace('{PREMIO}',p.mensaje).replace('{EMOJI}',p.emoji));
  document.getElementById('aviso-guardado').textContent=anterior?'Ya participaste. Este es tu premio guardado.':'';
  victoria.hidden=false;
  estado.textContent='';
